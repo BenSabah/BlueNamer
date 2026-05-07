@@ -1,0 +1,36 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.dll
+*.exe
+*.pdb
+*.appx
+*.msix
+*.appxbundle
+*.msixbundle
+
+# WinUI 3 / Windows App SDK
+AppPackages/
+BundleArtifacts/
+Generated Files/
+_pkg.dev/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# JSON Settings
+settings.json
