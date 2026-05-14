@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using BlueNamer.Services;
+using Microsoft.UI.Dispatching;
 
 namespace BlueNamer.ViewModels
 {
@@ -14,6 +16,7 @@ namespace BlueNamer.ViewModels
         private readonly IBluetoothService _bluetoothService;
         private readonly ISettingsService _settingsService;
         private readonly List<BluetoothDeviceViewModel> _allDevices = new();
+        private DispatcherQueue? _dispatcherQueue;
         private bool _isBusy;
         private bool _showUnsupportedDevices = true;
         private string _statusMessage = "Ready";
@@ -34,8 +37,16 @@ namespace BlueNamer.ViewModels
         public bool IsBusy
         {
             get => _isBusy;
-            set => SetProperty(ref _isBusy, value);
+            set
+            {
+                if (SetProperty(ref _isBusy, value))
+                {
+                    OnPropertyChanged(nameof(IsNotBusy));
+                }
+            }
         }
+
+        public bool IsNotBusy => !_isBusy;
 
         public bool ShowUnsupportedDevices
         {
@@ -61,11 +72,30 @@ namespace BlueNamer.ViewModels
 
         public async Task InitializeAsync()
         {
+            _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+
             await _settingsService.LoadAsync();
             _showUnsupportedDevices = _settingsService.Get(ShowUnsupportedDevicesKey, true);
             OnPropertyChanged(nameof(ShowUnsupportedDevices));
 
             await RefreshDevicesAsync();
+
+            _bluetoothService.DevicesChanged += OnBluetoothDevicesChanged;
+            _bluetoothService.StartWatching();
+        }
+
+        public void StopWatching()
+        {
+            _bluetoothService.DevicesChanged -= OnBluetoothDevicesChanged;
+            _bluetoothService.StopWatching();
+        }
+
+        private void OnBluetoothDevicesChanged(object? sender, EventArgs e)
+        {
+            if (_dispatcherQueue != null)
+            {
+                _dispatcherQueue.TryEnqueue(async () => await RefreshDevicesAsync());
+            }
         }
 
         public async Task RefreshDevicesAsync()
@@ -76,15 +106,7 @@ namespace BlueNamer.ViewModels
             StatusMessage = "Scanning Bluetooth devices and checking remote rename support...";
             try
             {
-                _allDevices.Clear();
-                var devices = await _bluetoothService.GetDevicesAsync();
-                foreach (var device in devices)
-                {
-                    _allDevices.Add(new BluetoothDeviceViewModel(device));
-                }
-
-                ApplyDeviceFilter();
-
+                await LoadDevicesCoreAsync();
                 int supportedCount = _allDevices.Count(d => d.CanRename);
                 StatusMessage = $"Found {_allDevices.Count} devices ({supportedCount} support remote rename).";
             }
@@ -92,6 +114,18 @@ namespace BlueNamer.ViewModels
             {
                 IsBusy = false;
             }
+        }
+
+        private async Task LoadDevicesCoreAsync()
+        {
+            _allDevices.Clear();
+            var devices = await _bluetoothService.GetDevicesAsync();
+            foreach (var device in devices)
+            {
+                _allDevices.Add(new BluetoothDeviceViewModel(device));
+            }
+
+            ApplyDeviceFilter();
         }
 
         private void ApplyDeviceFilter()
@@ -116,16 +150,16 @@ namespace BlueNamer.ViewModels
             try
             {
                 var result = await _bluetoothService.RenameDeviceAsync(deviceVM.Model, deviceVM.NewName);
+                string finalStatus = result.Success || string.IsNullOrWhiteSpace(result.ErrorDetail)
+                    ? result.Message
+                    : $"{result.Message} ({result.ErrorDetail})";
+
                 if (result.Success)
                 {
-                    StatusMessage = result.Message;
+                    await LoadDevicesCoreAsync();
                 }
-                else
-                {
-                    StatusMessage = string.IsNullOrWhiteSpace(result.ErrorDetail)
-                        ? result.Message
-                        : $"{result.Message} ({result.ErrorDetail})";
-                }
+
+                StatusMessage = finalStatus;
             }
             finally
             {

@@ -4,15 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:BlueNamer"
     xmlns:vm="using:BlueNamer.ViewModels"
-    xmlns:conv="using:BlueNamer.Converters"
     Title="BlueNamer - Remote Bluetooth Device Renamer">
 
-    <Grid x:Name="RootGrid">
-        <Grid.Resources>
-            <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
-            <conv:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
-            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
-        </Grid.Resources>
+    <Grid x:Name="RootGrid" RequestedTheme="Light" Background="#F6F8FB">
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -20,50 +14,61 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Padding="20" Spacing="12" VerticalAlignment="Center">
-            <Button Content="Refresh List" Command="{x:Bind ViewModel.RefreshCommand}" 
-                    IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"/>
-            <CheckBox Content="Show unsupported devices"
-                      IsChecked="{x:Bind ViewModel.ShowUnsupportedDevices, Mode=TwoWay}"
-                      VerticalAlignment="Center"/>
-            <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="20" Height="20"/>
-        </StackPanel>
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Padding="20,14" Spacing="12" VerticalAlignment="Center">
+                <Button Content="Refresh List" Command="{x:Bind ViewModel.RefreshCommand}" 
+                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"/>
+                <CheckBox Content="Show unsupported devices"
+                          IsChecked="{x:Bind ViewModel.ShowUnsupportedDevices, Mode=TwoWay}"
+                          VerticalAlignment="Center"/>
+                <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="20" Height="20"/>
+            </StackPanel>
+        </Border>
 
-        <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Devices, Mode=OneWay}" SelectionMode="None">
+        <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Devices, Mode=OneWay}" SelectionMode="None" Padding="12,10">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,0,0,8"/>
+                </Style>
+            </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:BluetoothDeviceViewModel">
-                    <Grid Padding="10" Opacity="{x:Bind CanRename, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}}">
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind DisableReason, Mode=OneWay}" 
-                                     Visibility="{x:Bind CanRename, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
-                        </ToolTipService.ToolTip>
-                        
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                        <Grid Opacity="{x:Bind RowOpacity, Mode=OneWay}">
+                            <ToolTipService.ToolTip>
+                                <ToolTip Content="{x:Bind DisableReason, Mode=OneWay}" 
+                                         Visibility="{Binding CanRename, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                            </ToolTipService.ToolTip>
+                            
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"/>
-                            <TextBlock Text="{x:Bind DetailsLine, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}"/>
-                            <TextBlock Text="{x:Bind Id, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="Gray"/>
-                        </StackPanel>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" Foreground="#0F172A"/>
+                                <TextBlock Text="{x:Bind DetailsLine, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Foreground="#475569"/>
+                                <TextBlock Text="{x:Bind Id, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="#94A3B8"/>
+                            </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <TextBox Text="{x:Bind NewName, Mode=TwoWay}" Width="200" PlaceholderText="New name..." 
-                                     IsEnabled="{x:Bind CanRename, Mode=OneWay}"/>
-                            <Button Content="Rename" 
-                                    Command="{Binding DataContext.RenameCommand, ElementName=RootGrid}" 
-                                    CommandParameter="{Binding}"
-                                    IsEnabled="{x:Bind CanRename, Mode=OneWay}"/>
-                        </StackPanel>
-                    </Grid>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBox Text="{x:Bind NewName, Mode=TwoWay}" Width="200" PlaceholderText="New name..." 
+                                         IsEnabled="{x:Bind CanRename, Mode=OneWay}"/>
+                                <Button Content="Rename" 
+                                        Command="{Binding DataContext.RenameCommand, ElementName=RootGrid}" 
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{x:Bind CanRename, Mode=OneWay}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
 
-        <Border Grid.Row="2" Padding="10" Background="{ThemeResource SystemControlBackgroundChromeMediumBrush}">
-            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="Wrap"/>
+        <Border Grid.Row="2" Padding="16,10" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
+            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="Wrap" Foreground="#475569"/>
         </Border>
     </Grid>
 </Window>

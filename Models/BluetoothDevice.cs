@@ -11,6 +11,9 @@ namespace BlueNamer.Models
     {
         public string Id { get; set; } = string.Empty;
         public string BleId { get; set; } = string.Empty;
+        public string HidPath { get; set; } = string.Empty;
+        public byte HidReportId { get; set; }
+        public int HidReportLength { get; set; }
         public string Name { get; set; } = string.Empty;
         public ulong Address { get; set; }
         public BluetoothProtocol Protocol { get; set; } = BluetoothProtocol.Classic;

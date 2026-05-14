@@ -18,6 +18,7 @@ namespace BlueNamer.ViewModels
         public bool IsConnected => _model.IsConnected;
         public bool IsPaired => _model.IsPaired;
         public bool CanRename => _model.CanRename;
+        public double RowOpacity => CanRename ? 1.0 : 0.5;
         public string DisableReason => _model.DisableReason;
         public string RenameCapability => _model.RenameCapability;
 

@@ -12,6 +12,8 @@ namespace BlueNamer
             ViewModel = App.Current.Services.GetRequiredService<MainViewModel>();
             RootGrid.DataContext = ViewModel;
 
+            this.Closed += (_, _) => ViewModel.StopWatching();
+
             _ = ViewModel.InitializeAsync();
         }
 
