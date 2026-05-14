@@ -11,9 +11,8 @@ namespace BlueNamer
             this.InitializeComponent();
             ViewModel = App.Current.Services.GetRequiredService<MainViewModel>();
             RootGrid.DataContext = ViewModel;
-            
-            // Initial refresh
-            _ = ViewModel.RefreshDevicesAsync();
+
+            _ = ViewModel.InitializeAsync();
         }
 
         public MainViewModel ViewModel { get; }

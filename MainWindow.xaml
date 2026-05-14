@@ -5,24 +5,27 @@
     xmlns:local="using:BlueNamer"
     xmlns:vm="using:BlueNamer.ViewModels"
     xmlns:conv="using:BlueNamer.Converters"
-    Title="BlueNamer - Bluetooth Device Renamer">
-
-    <Window.Resources>
-        <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
-        <conv:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
-        <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
-    </Window.Resources>
+    Title="BlueNamer - Remote Bluetooth Device Renamer">
 
     <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+            <conv:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+        </Grid.Resources>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Padding="20" Spacing="10">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Padding="20" Spacing="12" VerticalAlignment="Center">
             <Button Content="Refresh List" Command="{x:Bind ViewModel.RefreshCommand}" 
                     IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"/>
+            <CheckBox Content="Show unsupported devices"
+                      IsChecked="{x:Bind ViewModel.ShowUnsupportedDevices, Mode=TwoWay}"
+                      VerticalAlignment="Center"/>
             <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="20" Height="20"/>
         </StackPanel>
 
@@ -40,12 +43,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}"/>
+                            <TextBlock Text="{x:Bind DetailsLine, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}"/>
                             <TextBlock Text="{x:Bind Id, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="Gray"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <TextBox Text="{x:Bind NewName, Mode=TwoWay}" Width="200" PlaceholderText="New name..." 
                                      IsEnabled="{x:Bind CanRename, Mode=OneWay}"/>
                             <Button Content="Rename" 
@@ -59,7 +63,7 @@
         </ListView>
 
         <Border Grid.Row="2" Padding="10" Background="{ThemeResource SystemControlBackgroundChromeMediumBrush}">
-            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"/>
+            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="Wrap"/>
         </Border>
     </Grid>
 </Window>

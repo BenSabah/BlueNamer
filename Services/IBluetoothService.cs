@@ -7,6 +7,6 @@ namespace BlueNamer.Services
     public interface IBluetoothService
     {
         Task<IEnumerable<BluetoothDevice>> GetDevicesAsync();
-        Task<bool> RenameDeviceAsync(BluetoothDevice device, string newName);
+        Task<RenameResult> RenameDeviceAsync(BluetoothDevice device, string newName);
     }
 }

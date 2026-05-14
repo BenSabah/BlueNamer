@@ -19,6 +19,26 @@ namespace BlueNamer.ViewModels
         public bool IsPaired => _model.IsPaired;
         public bool CanRename => _model.CanRename;
         public string DisableReason => _model.DisableReason;
+        public string RenameCapability => _model.RenameCapability;
+
+        public string ProtocolLabel => _model.Protocol switch
+        {
+            BluetoothProtocol.LowEnergy => "BLE",
+            BluetoothProtocol.DualMode => "Dual-Mode",
+            _ => "Classic"
+        };
+
+        public string DetailsLine
+        {
+            get
+            {
+                string state = IsConnected ? "Connected" : IsPaired ? "Paired" : "Not paired";
+                string cap = CanRename && !string.IsNullOrEmpty(RenameCapability)
+                    ? $" · {RenameCapability}"
+                    : string.Empty;
+                return $"{ProtocolLabel} · {state}{cap}";
+            }
+        }
 
         public string NewName
         {
