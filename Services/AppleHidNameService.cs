@@ -6,11 +6,21 @@ using BlueNamer.Models;
 
 namespace BlueNamer.Services
 {
-    public sealed record AppleHidProbeResult(
-        string DevicePath,
-        byte ReportId,
-        int ReportLength,
-        string? CurrentName);
+    public sealed class AppleHidProbeResult
+    {
+        public AppleHidProbeResult(string devicePath, byte reportId, int reportLength, string? currentName)
+        {
+            DevicePath = devicePath;
+            ReportId = reportId;
+            ReportLength = reportLength;
+            CurrentName = currentName;
+        }
+
+        public string DevicePath { get; }
+        public byte ReportId { get; }
+        public int ReportLength { get; }
+        public string? CurrentName { get; }
+    }
 
     /// <summary>
     /// Reads and writes the onboard device name on Apple Bluetooth HID peripherals
@@ -71,7 +81,7 @@ namespace BlueNamer.Services
                     }
 
                     // Restrict to Bluetooth HID Apple devices matching this exact Bluetooth address.
-                    if (!devicePath.Contains("00001124-0000-1000-8000-00805f9b34fb", StringComparison.OrdinalIgnoreCase))
+                    if (devicePath == null || devicePath.IndexOf("00001124-0000-1000-8000-00805f9b34fb", StringComparison.OrdinalIgnoreCase) < 0)
                     {
                         continue;
                     }
@@ -206,7 +216,7 @@ namespace BlueNamer.Services
                 return false;
             }
 
-            return buffer.ToString().Contains(macHex, StringComparison.OrdinalIgnoreCase);
+            return buffer.ToString().IndexOf(macHex, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static string? GetDeviceInterfaceDetailPath(

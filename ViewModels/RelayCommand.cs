@@ -34,9 +34,29 @@ namespace BlueNamer.ViewModels
             _canExecute = canExecute;
         }
 
-        public bool CanExecute(object? parameter) => _canExecute?.Invoke((T?)parameter) ?? true;
+        public bool CanExecute(object? parameter)
+        {
+            if (parameter == null)
+            {
+                return _canExecute?.Invoke(default) ?? true;
+            }
 
-        public void Execute(object? parameter) => _execute((T?)parameter);
+            return parameter is T value && (_canExecute?.Invoke(value) ?? true);
+        }
+
+        public void Execute(object? parameter)
+        {
+            if (parameter == null)
+            {
+                _execute(default);
+                return;
+            }
+
+            if (parameter is T value)
+            {
+                _execute(value);
+            }
+        }
 
         public event EventHandler? CanExecuteChanged;
 

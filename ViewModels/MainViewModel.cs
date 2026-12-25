@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using BlueNamer.Services;
-using Microsoft.UI.Dispatching;
 
 namespace BlueNamer.ViewModels
 {
@@ -16,7 +16,6 @@ namespace BlueNamer.ViewModels
         private readonly IBluetoothService _bluetoothService;
         private readonly ISettingsService _settingsService;
         private readonly List<BluetoothDeviceViewModel> _allDevices = new();
-        private DispatcherQueue? _dispatcherQueue;
         private bool _isBusy;
         private bool _showUnsupportedDevices = true;
         private string _statusMessage = "Ready";
@@ -72,8 +71,6 @@ namespace BlueNamer.ViewModels
 
         public async Task InitializeAsync()
         {
-            _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-
             await _settingsService.LoadAsync();
             _showUnsupportedDevices = _settingsService.Get(ShowUnsupportedDevicesKey, true);
             OnPropertyChanged(nameof(ShowUnsupportedDevices));
@@ -92,9 +89,10 @@ namespace BlueNamer.ViewModels
 
         private void OnBluetoothDevicesChanged(object? sender, EventArgs e)
         {
-            if (_dispatcherQueue != null)
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null)
             {
-                _dispatcherQueue.TryEnqueue(async () => await RefreshDevicesAsync());
+                _ = dispatcher.InvokeAsync(async () => await RefreshDevicesAsync());
             }
         }
 

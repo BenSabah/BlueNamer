@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace BlueNamer.Services
@@ -9,65 +8,91 @@ namespace BlueNamer.Services
     public class SettingsService : ISettingsService
     {
         private readonly string _settingsFilePath;
-        private Dictionary<string, object> _settings = new();
+        private readonly Dictionary<string, string> _settings = new(StringComparer.OrdinalIgnoreCase);
 
         public SettingsService()
         {
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string appDir = Path.Combine(localAppData, "BlueNamer");
             Directory.CreateDirectory(appDir);
-            _settingsFilePath = Path.Combine(appDir, "settings.json");
+            _settingsFilePath = Path.Combine(appDir, "settings.ini");
         }
 
-        public async Task LoadAsync()
+        public Task LoadAsync()
         {
-            if (File.Exists(_settingsFilePath))
+            _settings.Clear();
+            if (!File.Exists(_settingsFilePath))
             {
-                try
-                {
-                    string json = await File.ReadAllTextAsync(_settingsFilePath);
-                    _settings = JsonSerializer.Deserialize<Dictionary<string, object>>(json) ?? new();
-                }
-                catch
-                {
-                    _settings = new();
-                }
+                return Task.CompletedTask;
             }
-        }
 
-        public async Task SaveAsync()
-        {
             try
             {
-                string json = JsonSerializer.Serialize(_settings);
-                await File.WriteAllTextAsync(_settingsFilePath, json);
+                foreach (string line in File.ReadAllLines(_settingsFilePath))
+                {
+                    int sep = line.IndexOf('=');
+                    if (sep <= 0)
+                    {
+                        continue;
+                    }
+
+                    string key = line.Substring(0, sep).Trim();
+                    string value = line.Substring(sep + 1).Trim();
+                    if (key.Length > 0)
+                    {
+                        _settings[key] = value;
+                    }
+                }
             }
             catch
             {
-                // Log or handle error
+                _settings.Clear();
             }
+
+            return Task.CompletedTask;
+        }
+
+        public Task SaveAsync()
+        {
+            try
+            {
+                var lines = new List<string>(_settings.Count);
+                foreach (var pair in _settings)
+                {
+                    lines.Add($"{pair.Key}={pair.Value}");
+                }
+
+                File.WriteAllLines(_settingsFilePath, lines);
+            }
+            catch
+            {
+                // Ignore persistence errors so UI remains usable.
+            }
+
+            return Task.CompletedTask;
         }
 
         public T Get<T>(string key, T defaultValue)
         {
-            if (_settings.TryGetValue(key, out object? value))
+            if (!_settings.TryGetValue(key, out string? raw))
             {
-                if (value is JsonElement element)
-                {
-                    return JsonSerializer.Deserialize<T>(element.GetRawText()) ?? defaultValue;
-                }
-                if (value is T typedValue)
-                {
-                    return typedValue;
-                }
+                return defaultValue;
             }
-            return defaultValue;
+
+            try
+            {
+                return (T)Convert.ChangeType(raw, typeof(T));
+            }
+            catch
+            {
+                return defaultValue;
+            }
         }
 
         public void Set<T>(string key, T value)
         {
-            _settings[key] = value!;
-            _ = SaveAsync(); // Fire and forget save
+            _settings[key] = Convert.ToString(value) ?? string.Empty;
+            _ = SaveAsync();
         }
     }
 }

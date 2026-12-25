@@ -291,7 +291,7 @@ namespace BlueNamer.Services
 
                 if (!string.IsNullOrWhiteSpace(appleHid.CurrentName))
                 {
-                    device.Name = appleHid.CurrentName;
+                    device.Name = appleHid.CurrentName!;
                 }
 
                 return;

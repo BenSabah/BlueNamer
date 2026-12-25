@@ -1,18 +1,17 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.UI.Xaml;
+using System.Windows;
 using BlueNamer.ViewModels;
 
 namespace BlueNamer
 {
-    public sealed partial class MainWindow : Window
+    public partial class MainWindow : Window
     {
-        public MainWindow()
+        public MainWindow(MainViewModel viewModel)
         {
-            this.InitializeComponent();
-            ViewModel = App.Current.Services.GetRequiredService<MainViewModel>();
-            RootGrid.DataContext = ViewModel;
+            InitializeComponent();
+            ViewModel = viewModel;
+            DataContext = viewModel;
 
-            this.Closed += (_, _) => ViewModel.StopWatching();
+            Closed += (_, _) => ViewModel.StopWatching();
 
             _ = ViewModel.InitializeAsync();
         }
