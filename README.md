@@ -1,6 +1,8 @@
-<p align="center">
-  <img src="Assets/app.png" alt="BlueNamer icon" width="128" />
-</p>
+<div align="center">
+
+![BlueNamer icon](Assets/logo.png)
+
+</div>
 
 <h1 align="center">BlueNamer</h1>
 
@@ -48,7 +50,7 @@ Pushing a version tag matching `v*` (e.g., `v1.0.0`) triggers [`.github/workflow
 
 ```text
 BlueNamer/
-├── Assets/                  # App icon (app.ico, app.png)
+├── Assets/                  # App icon (icon.ico, logo.png)
 ├── Converters/              # WPF value converters
 ├── Models/                  # BluetoothDevice, RenameResult
 ├── Services/                # BluetoothService, AppleHidNameService, SettingsService

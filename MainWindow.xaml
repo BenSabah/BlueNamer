@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="BlueNamer - Remote Bluetooth Device Renamer"
-    Icon="pack://application:,,,/Assets/app.ico"
+    Icon="pack://application:,,,/Assets/icon.ico"
     Width="820"
     Height="560"
     MinWidth="640"
@@ -24,7 +24,7 @@
         <Border Grid.Row="0" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Padding="20,14">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="pack://application:,,,/Assets/app.png" Width="28" Height="28" Margin="0,0,10,0" />
+                    <Image Source="pack://application:,,,/Assets/logo.png" Width="28" Height="28" Margin="0,0,10,0" />
                     <TextBlock Text="BlueNamer" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
                 </StackPanel>
 
